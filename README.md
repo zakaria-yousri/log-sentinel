@@ -1,35 +1,82 @@
-# Log Sentinel
+# Log Sentinel 🔎
 
-![Log Sentinel rolling-window triage preview](overview.svg)
+**A small, offline authentication-log triage tool for learning how detection rules turn events into analyst leads.**
 
-**Documentation:** [Architecture, input format, and report guide](docs/README.md) · [Threat model](THREAT_MODEL.md)
+![Log Sentinel overview: authentication events flow into a rolling-window alert report](overview.svg)
 
-**A lightweight authentication-log triage CLI.** It summarizes local JSON Lines events and flags source addresses with repeated failures. Addresses in the sample are reserved documentation ranges and accounts are fictional.
+[Overview](#overview) · [Detection flow](#detection-flow) · [Project structure](#project-structure) · [Run the demo](#run-the-demo) · [Sample result](#sample-result) · [Safety and limits](#safety-and-limits)
 
-## What it shows
+---
 
-- Parsing newline-delimited JSON safely, including malformed-row handling.
-- Detecting failures inside a configurable rolling time window, rather than across the whole file.
-- Summarizing distinct targeted users and the exact threshold time per source.
-- Highlighting a later success from the same source for analyst follow-up.
-- Writing a machine-readable JSON report for a small analyst workflow.
+## Overview
 
-## Run
+Log Sentinel reads a local JSON Lines export and highlights source addresses with repeated failed logins inside a configurable rolling time window. It can also flag a later success from the same source so a human reviewer has context for follow-up.
 
-Requires Python 3.10+; no third-party packages.
+This is a focused learning project, not a SIEM replacement. It does not block addresses, contact a network service, or decide that an account was compromised.
 
-```sh
+### What this project demonstrates
+
+- Parsing and validating newline-delimited JSON records.
+- Requiring timezone-aware timestamps and valid IPv4 or IPv6 addresses.
+- Normalizing events to UTC and handling records that arrive out of order.
+- Detecting bursts with a per-source sliding window.
+- Producing a machine-readable report with evidence and invalid-row counts.
+
+## Detection flow
+
+```mermaid
+flowchart LR
+  A[Local JSONL events] --> B[Validate fields]
+  B --> C[Normalize time and IP]
+  C --> D[Sort events]
+  D --> E[Rolling failure window]
+  E --> F[JSON alert report]
+  F --> G[Human review]
+```
+
+The default rule is **five failures within ten minutes**. Both values can be changed from the command line. A later successful login is added as context; it is not treated as proof of compromise.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `analyze.py` | CLI parser, validation, detection, and report generation |
+| `sample-events.jsonl` | Fictional event stream using reserved documentation IP ranges |
+| `sample-report.json` | Example alert report produced by the workflow |
+| `overview.svg` | Project overview graphic |
+| `docs/` | Architecture, input format, report guide, and visual preview |
+| `THREAT_MODEL.md` | Scope, assumptions, and safe-use notes |
+
+## Run the demo
+
+Requires **Python 3.10 or newer**. There are no third-party dependencies.
+
+```bash
 python analyze.py sample-events.jsonl --threshold 5
 python analyze.py sample-events.jsonl --threshold 5 --window-minutes 10 --output report.json
 ```
 
-Each record must contain an ISO 8601 `timestamp` with a timezone, `event` (`login_failed` or `login_success`), and a valid IPv4 or IPv6 `source_ip`; `user` is optional. Input order does not matter. Malformed lines are skipped with a line-numbered warning. See [sample-report.json](sample-report.json) for the expected report shape.
+Input records require `timestamp` (ISO 8601 with timezone), `event` (`login_failed` or `login_success`), and `source_ip`; `user` is optional. Malformed rows are skipped and reported with their line number.
 
-## Detection logic
+## Sample result
 
-Events are sorted by timestamp in UTC. For each source address, the tool keeps a rolling queue of failures and reports the densest window that meets the threshold. If a success occurs later from that source, the report marks it for follow-up. This is not proof that the login was malicious or compromised.
+The synthetic sample contains ten valid events. It produces one alert for `192.0.2.44`: five failures across three fictional users in four minutes, followed by a success one minute later. The address belongs to a documentation-only range.
 
-## Safe-use notes
+![Illustrative sample alert report](docs/report-preview.svg)
 
-Use synthetic or authorized log exports. The tool reads only the file path you pass and does not contact any network service. Read the [threat model](THREAT_MODEL.md) before adapting it to real logs. See [LICENSE](LICENSE).
+For field definitions, see [Input and report formats](docs/data-format.md). The expected JSON is in [sample-report.json](sample-report.json).
 
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [Architecture and detection behavior](docs/architecture.md)
+- [Input and report formats](docs/data-format.md)
+- [Threat model](THREAT_MODEL.md)
+
+## Safety and limits
+
+Use synthetic data or log exports you are authorized to analyze. The program reads only the path supplied to it and performs no network activity. Real authentication logs and reports can contain sensitive information. A threshold alert is a review lead, not a verdict.
+
+## License
+
+[MIT](LICENSE)
