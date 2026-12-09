@@ -2,6 +2,8 @@
 
 ![Log Sentinel rolling-window triage preview](overview.svg)
 
+**Documentation:** [Architecture, input format, and report guide](docs/README.md) · [Threat model](THREAT_MODEL.md)
+
 **A lightweight authentication-log triage CLI.** It summarizes local JSON Lines events and flags source addresses with repeated failures. Addresses in the sample are reserved documentation ranges and accounts are fictional.
 
 ## What it shows
@@ -30,3 +32,4 @@ Events are sorted by timestamp in UTC. For each source address, the tool keeps a
 ## Safe-use notes
 
 Use synthetic or authorized log exports. The tool reads only the file path you pass and does not contact any network service. Read the [threat model](THREAT_MODEL.md) before adapting it to real logs. See [LICENSE](LICENSE).
+
