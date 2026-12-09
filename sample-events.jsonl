@@ -1,0 +1,7 @@
+{"timestamp":"2026-11-01T09:00:00Z","event":"login_failed","user":"demo-alex","source_ip":"192.0.2.44"}
+{"timestamp":"2026-11-01T09:01:00Z","event":"login_failed","user":"demo-sam","source_ip":"192.0.2.44"}
+{"timestamp":"2026-11-01T09:02:00Z","event":"login_failed","user":"demo-alex","source_ip":"192.0.2.44"}
+{"timestamp":"2026-11-01T09:03:00Z","event":"login_failed","user":"demo-casey","source_ip":"192.0.2.44"}
+{"timestamp":"2026-11-01T09:04:00Z","event":"login_failed","user":"demo-sam","source_ip":"192.0.2.44"}
+{"timestamp":"2026-11-01T09:05:00Z","event":"login_success","user":"demo-alex","source_ip":"192.0.2.44"}
+{"timestamp":"2026-11-01T09:06:00Z","event":"login_success","user":"demo-jordan","source_ip":"198.51.100.12"}
