@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Detect bursts of failed authentication events in a local JSONL file."""
+
 from __future__ import annotations
 
 import argparse
@@ -84,20 +85,38 @@ def analyze(path: Path, threshold: int, window_minutes: int) -> dict:
         if len(best_window) >= threshold:
             threshold_reached = best_window[threshold - 1]["timestamp"]
             latest_success = next(
-                (event for event in reversed(source_events)
-                 if event["event"] == "login_success" and event["timestamp"] > threshold_reached),
+                (
+                    event
+                    for event in reversed(source_events)
+                    if event["event"] == "login_success"
+                    and event["timestamp"] > threshold_reached
+                ),
                 None,
             )
-            alerts.append({
-                "source_ip": source_ip,
-                "failures_in_window": len(best_window),
-                "distinct_users": len({event["user"] for event in best_window if event["user"]}),
-                "window_start": best_window[0]["timestamp"].isoformat().replace("+00:00", "Z"),
-                "window_end": best_window[-1]["timestamp"].isoformat().replace("+00:00", "Z"),
-                "threshold_reached_at": threshold_reached.isoformat().replace("+00:00", "Z"),
-                "success_after_threshold": latest_success is not None,
-                "success_at": latest_success["timestamp"].isoformat().replace("+00:00", "Z") if latest_success else None,
-            })
+            alerts.append(
+                {
+                    "source_ip": source_ip,
+                    "failures_in_window": len(best_window),
+                    "distinct_users": len(
+                        {event["user"] for event in best_window if event["user"]}
+                    ),
+                    "window_start": best_window[0]["timestamp"]
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                    "window_end": best_window[-1]["timestamp"]
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                    "threshold_reached_at": threshold_reached.isoformat().replace(
+                        "+00:00", "Z"
+                    ),
+                    "success_after_threshold": latest_success is not None,
+                    "success_at": (
+                        latest_success["timestamp"].isoformat().replace("+00:00", "Z")
+                        if latest_success
+                        else None
+                    ),
+                }
+            )
 
     alerts.sort(key=lambda alert: (-alert["failures_in_window"], alert["source_ip"]))
     return {
@@ -113,9 +132,21 @@ def analyze(path: Path, threshold: int, window_minutes: int) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="local JSON Lines event file")
-    parser.add_argument("--threshold", type=int, default=5, help="minimum failures in a window (default: 5)")
-    parser.add_argument("--window-minutes", type=int, default=10, help="rolling time window (default: 10)")
-    parser.add_argument("--output", type=Path, help="write report JSON to this path instead of stdout")
+    parser.add_argument(
+        "--threshold",
+        type=int,
+        default=5,
+        help="minimum failures in a window (default: 5)",
+    )
+    parser.add_argument(
+        "--window-minutes",
+        type=int,
+        default=10,
+        help="rolling time window (default: 10)",
+    )
+    parser.add_argument(
+        "--output", type=Path, help="write report JSON to this path instead of stdout"
+    )
     args = parser.parse_args()
     if args.threshold < 1:
         parser.error("--threshold must be at least 1")
