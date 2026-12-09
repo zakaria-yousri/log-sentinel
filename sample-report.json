@@ -1,0 +1,22 @@
+{
+  "events_read": 10,
+  "invalid_lines": 0,
+  "failure_threshold": 5,
+  "window_minutes": 10,
+  "alerts": [
+    {
+      "source_ip": "192.0.2.44",
+      "failures_in_window": 5,
+      "distinct_users": 3,
+      "window_start": "2026-11-01T09:00:00Z",
+      "window_end": "2026-11-01T09:04:00Z",
+      "threshold_reached_at": "2026-11-01T09:04:00Z",
+      "success_after_threshold": true,
+      "success_at": "2026-11-01T09:05:00Z"
+    }
+  ],
+  "total_failures_by_source": {
+    "192.0.2.44": 5,
+    "203.0.113.77": 3
+  }
+}

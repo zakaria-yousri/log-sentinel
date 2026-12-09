@@ -5,3 +5,6 @@
 {"timestamp":"2026-11-01T09:04:00Z","event":"login_failed","user":"demo-sam","source_ip":"192.0.2.44"}
 {"timestamp":"2026-11-01T09:05:00Z","event":"login_success","user":"demo-alex","source_ip":"192.0.2.44"}
 {"timestamp":"2026-11-01T09:06:00Z","event":"login_success","user":"demo-jordan","source_ip":"198.51.100.12"}
+{"timestamp":"2026-11-01T09:00:00Z","event":"login_failed","user":"demo-taylor","source_ip":"203.0.113.77"}
+{"timestamp":"2026-11-01T09:20:00Z","event":"login_failed","user":"demo-taylor","source_ip":"203.0.113.77"}
+{"timestamp":"2026-11-01T09:40:00Z","event":"login_failed","user":"demo-taylor","source_ip":"203.0.113.77"}
