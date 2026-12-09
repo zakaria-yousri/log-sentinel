@@ -62,6 +62,29 @@ Input records require `timestamp` (ISO 8601 with timezone), `event` (`login_fail
 
 The synthetic sample contains ten valid events. It produces one alert for `192.0.2.44`: five failures across three fictional users in four minutes, followed by a success one minute later. The address belongs to a documentation-only range.
 
+```json
+{
+  "events_read": 10,
+  "invalid_lines": 0,
+  "alert": {
+    "source_ip": "192.0.2.44",
+    "failures_in_window": 5,
+    "distinct_users": 3,
+    "window_start": "2026-11-01T09:00:00Z",
+    "window_end": "2026-11-01T09:04:00Z",
+    "success_after_threshold": true,
+    "success_at": "2026-11-01T09:05:00Z"
+  }
+}
+```
+
+### Investigation walkthrough
+
+- **Observation:** five failures for three usernames from one source address occur within the configured ten-minute window; a success follows one minute later.
+- **Evidence:** the alert records the source, counts, time bounds, and later success. The full synthetic dataset and report can be reproduced with the command above.
+- **Inference:** this is a useful credential-abuse lead and merits checking the corresponding account and source in authorized logs.
+- **Limit:** the event stream cannot identify a person, prove intent, or establish account compromise. The sample IP is reserved for documentation and is not a live attacker.
+
 ![Illustrative sample alert report](docs/report-preview.svg)
 
 For field definitions, see [Input and report formats](docs/data-format.md). The expected JSON is in [sample-report.json](sample-report.json).
